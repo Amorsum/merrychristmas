@@ -106,6 +106,7 @@ async function run() {
     respond,
     hangNote,
     hangPhoto,
+    initialCount,
     maximumCount,
     motionPreference,
     defaultOrnament: () => library.defaultId,
@@ -230,6 +231,7 @@ async function run() {
     for (const item of potatoes.splice(initialCount)) {
       scenery.gallery.remove(item.group);
     }
+    updateArrangement();
     controls.setCount(potatoes.length);
     updateCountLabel();
   }
@@ -238,6 +240,9 @@ async function run() {
     switch (action) {
       case 'add':
         return add(count, true);
+      case 'reset-count':
+        removeExtras();
+        break;
       case 'shape':
         for (const item of [...potatoes, ...cards]) item.drop = null;
         transit = state.shape === 'tree' && state.motion > 0.01 ? 0.62 : 0;
@@ -263,7 +268,6 @@ async function run() {
         wave = -10;
         for (const item of potatoes) item.started = -10;
         removeExtras();
-        updateArrangement();
         scenery.setPalette(palettes[state.palette]);
         scenery.setBrightness(state.brightness);
         break;

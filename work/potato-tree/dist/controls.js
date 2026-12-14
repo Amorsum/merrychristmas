@@ -77,6 +77,7 @@ export function connectControls({
   hangNote,
   hangPhoto,
   upload,
+  initialCount,
   maximumCount,
   motionPreference,
   defaultOrnament,
@@ -94,6 +95,10 @@ export function connectControls({
     startTime = 0,
     request = 0;
   const music = $('sound');
+  const resetCount = $('reset-count');
+  resetCount.textContent = '恢复 ' + initialCount;
+  resetCount.title = '恢复默认挂件数量（' + initialCount + ' 个）';
+  resetCount.setAttribute('aria-label', resetCount.title);
   const root = document.documentElement;
   let lastCount;
   function pulseClass(element, className) {
@@ -186,6 +191,7 @@ export function connectControls({
     }
     lastCount = count;
     const atLimit = count >= maximumCount;
+    resetCount.disabled = count === initialCount;
     $('add').disabled = atLimit;
     $('batch').disabled = atLimit;
   }
@@ -246,6 +252,10 @@ export function connectControls({
   for (const button of swatches)
     button.addEventListener('click', () => setPalette(button.dataset.palette, true));
   $('add').addEventListener('click', () => add(1));
+  resetCount.addEventListener('click', () => {
+    respond('reset-count');
+    announce('挂件数量已恢复为 ' + initialCount + ' 个');
+  });
   $('batch').addEventListener('click', () => {
     $('settings-dialog').close();
     add(8);

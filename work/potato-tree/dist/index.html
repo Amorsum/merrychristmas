@@ -62,7 +62,10 @@
         <button class="stage-action" id="reset" type="button" title="重置"><svg><use href="#i-reset"/></svg><span>重置</span></button>
       </div>
       <div class="stage-meta">
-        <span class="counter"><span class="counter-dot"></span><output id="count">64</output> <span id="ornament-unit">颗土豆</span></span>
+        <div class="counter">
+          <span class="counter-dot"></span><output id="count">64</output> <span id="ornament-unit">颗土豆</span>
+          <button type="button" id="reset-count" disabled>恢复数量</button>
+        </div>
         <div class="zoom" role="group" aria-label="视距">
           <button type="button" id="zoom-out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
           <button type="button" id="zoom-reset" title="恢复默认视距" aria-label="恢复默认视距">100%</button>

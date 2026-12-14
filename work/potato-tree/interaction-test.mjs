@@ -98,8 +98,29 @@ try {
   const src = () => page.getAttribute('.ornament-tile img', 'src');
   const first = await src();
   await click('#ornament-apply');
+  assert.ok(await page.isDisabled('#reset-count'));
+  await click('#add');
+  assert.equal(await page.textContent('#count'), '65');
+  await click('#reset-count');
+  assert.equal(await page.textContent('#count'), '64');
+  await click('[data-shape=heart]');
+  await click('button[data-palette=mint]');
+  await click('#zoom-out');
+  await click('#settings');
+  await click('#batch');
+  assert.equal(await page.textContent('#count'), '72');
+  await page.tap('#reset-count');
+  assert.equal(await page.textContent('#count'), '64');
+  assert.ok(await page.isDisabled('#reset-count'));
+  assert.equal(await page.getAttribute('[data-shape=heart]', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('button[data-palette=mint]', 'aria-pressed'), 'true');
+  assert.equal(await zoom(), '90%');
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#scene').width > 300);
+  assert.equal(await page.textContent('#count'), '64');
+  assert.equal(await page.textContent('#ornament-unit'), '个挂件');
+  assert.equal(await src(), first);
+  console.log('Count reset preserves shape, palette, zoom and saved image assignments');
   // All slots now use the uploaded cutout. Find a real hit away from its edge.
   await page.waitForTimeout(1400);
   const findOrnament = () =>
