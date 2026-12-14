@@ -42,6 +42,7 @@ function collider(item, scale) {
     D.convexHull(new Float32Array(points.flatMap(([a, b, c]) => [a * x, b * y, c * z])));
   if (item.kind) return D.cuboid(0.22 * x, item.height * 0.5 * y, 0.014 * z);
   if (id === 'bauble') return D.ball(0.266 * Math.max(x, y, z));
+  if (id === 'amorsum') return D.cuboid(0.27 * x, 0.27 * y, 0.045 * z);
   if (id === 'star') {
     const pts = [];
     for (let i = 0; i < 5; i++)
@@ -323,8 +324,27 @@ export function createSuspension(parent) {
       items.forEach(rest);
       draw();
     },
-    tap(it, motion) {
-      it.body.applyImpulse(b.set(1.8, 0.15, 0.85).multiplyScalar(motion * it.body.mass()), true);
+    tap(it, motion, dir = null) {
+      if (!it?.body) return;
+      if (dir) {
+        b.set(dir.x, dir.y, dir.z).multiplyScalar(motion * it.body.mass());
+      } else {
+        b.set(1.8, 0.15, 0.85).multiplyScalar(motion * it.body.mass());
+      }
+      it.body.applyImpulse(b, true);
+    },
+    rippleAt(it, motion) {
+      if (!it || motion <= 0.01) return;
+      const nearby = items
+        .filter((other) => other !== it && other.body && !other.drop)
+        .map((other) => ({ other, d: Math.abs((other.railIndex ?? 0) - (it.railIndex ?? 0)) }))
+        .sort((p, q) => p.d - q.d)
+        .slice(0, 2);
+      for (const [k, entry] of nearby.entries()) {
+        const s = (k === 0 ? 0.58 : 0.34) * motion * entry.other.body.mass();
+        const sign = k === 0 ? 1 : -1;
+        entry.other.body.applyImpulse({ x: sign * 0.9 * s, y: 0.08 * s, z: 0.55 * s }, true);
+      }
     },
     wave() {
       items.forEach((it, i) => (it.pulse = clock + 0.1 * it.target.y + (i % 4) * 0.017));

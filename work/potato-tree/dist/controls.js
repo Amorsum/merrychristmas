@@ -1,3 +1,5 @@
+import { drawAmorsumMark } from './amorsum.js';
+
 const $ = (id) => document.getElementById(id);
 const storageKey = 'potato-exhibition-notes-v1';
 
@@ -387,13 +389,29 @@ export function connectControls({
         if (urls[1]) return show();
         watermark.disabled = true;
         download.removeAttribute('href');
-        const font = Math.round(Math.min(photo.width, photo.height) * 0.032);
-        ctx.font = '500 ' + font + 'px "Microsoft YaHei", sans-serif';
-        ctx.fillStyle = 'rgba(255,249,235,.88)';
-        ctx.shadowColor = '#061b20';
-        ctx.shadowBlur = font * 0.3;
+        const unit = Math.min(photo.width, photo.height);
+        const pad = Math.round(unit * 0.036);
+        const markSize = Math.round(unit * 0.064);
+        const font = Math.round(unit * 0.028);
+        const subFont = Math.round(unit * 0.0155);
+        ctx.save();
+        ctx.shadowColor = 'rgba(6, 18, 22, 0.72)';
+        ctx.shadowBlur = Math.round(font * 0.45);
         ctx.textAlign = 'right';
-        ctx.fillText('Amorsum 圣诞工坊', photo.width - font, photo.height - font);
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `600 ${font}px Georgia, "Times New Roman", serif`;
+        const titleW = ctx.measureText('Amorsum').width;
+        const rightX = photo.width - pad;
+        const baseY = photo.height - pad - Math.round(subFont * 1.15);
+        ctx.fillStyle = 'rgba(245, 239, 228, 0.92)';
+        ctx.fillText('Amorsum', rightX, baseY);
+        ctx.font = `400 ${subFont}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.fillStyle = 'rgba(232, 214, 188, 0.78)';
+        ctx.fillText('amo ergo sum · 圣诞工坊', rightX, baseY + Math.round(subFont * 1.35));
+        const markX = rightX - Math.max(titleW, ctx.measureText('amo ergo sum · 圣诞工坊').width) - markSize * 0.56;
+        const markY = baseY - font * 0.14;
+        drawAmorsumMark(ctx, markX, markY, markSize, { fg: '#F5EFE4', accent: '#C85A4B', strokeWidth: 8.2 });
+        ctx.restore();
         photo.toBlob(encoded);
       };
       dialog.addEventListener(

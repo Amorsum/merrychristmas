@@ -14,6 +14,8 @@
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-amorsum" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M 38 150 L 65 62 C 71 42, 89 42, 96 61 L 114 122"/><path d="M 154 62 C 146 42, 116 42, 103 62 C 96 73, 103 88, 126 97 C 150 106, 162 122, 153 140 C 144 156, 115 156, 100 144"/></g><circle cx="76.5" cy="114" r="7.2" fill="#C85A4B" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-potato" viewBox="0 0 24 24"><path d="M21 11.5c.6 5.4-3.3 9.4-9.1 9.3-5.5 0-9.4-3-9.4-7.8C2.5 8.2 6.7 3 12.2 3c4.8 0 8.2 3.2 8.8 8.5Z"/><path d="M8 13h.01M15.5 9h.01M15 16.8h.01" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 4 6h-2l5 6h-4l4 4H5l4-4H5l5-6H8l4-6Zm0 16v3"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.6 6.2c-2-2.1-5.1-2.1-7.1 0L12 7.8l-1.5-1.6a5 5 0 0 0-7.1 7L12 21l8.6-7.8a5 5 0 0 0 0-7Z"/></symbol>
@@ -34,7 +36,7 @@
   </svg>
   <div class="installation">
     <header class="masthead">
-      <a href="#title" class="brand" aria-label="Amorsum 圣诞工坊"><span class="brand-mark"><svg><use href="#i-tree"/></svg></span><span class="brand-name">Amorsum <span>圣诞工坊</span></span></a>
+      <a href="#title" class="brand" aria-label="Amorsum 圣诞工坊，点击欣赏品牌彩蛋" title="Amorsum · 轻点唤醒品牌彩蛋"><span class="brand-mark"><svg viewBox="0 0 200 200"><use href="#i-amorsum"/></svg></span><span class="brand-name">Amorsum <span>圣诞工坊</span></span></a>
       <div class="utilities" aria-label="圣诞工坊工具">
         <button class="utility ornament-trigger" id="ornaments" type="button" aria-label="换挂件" title="换挂件"><svg><use href="#i-stars"/></svg><span>换挂件</span></button>
         <button class="utility" id="sound" type="button" data-state="idle" aria-label="播放背景音乐 Jingle Bell Rock" aria-pressed="false" title="播放 Jingle Bell Rock"><svg><use href="#i-music"/></svg><span class="sound-label">音乐</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -59,6 +61,7 @@
       <div class="stage-tools" aria-label="舞台快捷操作">
         <button class="stage-action" id="wave" type="button" title="摇一摇"><svg><use href="#i-wave"/></svg><span>摇一摇</span></button>
         <button class="stage-action" id="notes" type="button" title="挂便笺"><svg><use href="#i-note"/></svg><span>挂便笺</span></button>
+        <button class="stage-action" id="immersive-toggle" type="button" aria-pressed="false" title="纯净观赏"><svg><use href="#i-eye"/></svg><span>纯净</span></button>
         <button class="stage-action" id="reset" type="button" title="重置"><svg><use href="#i-reset"/></svg><span>重置</span></button>
       </div>
       <div class="stage-meta">
@@ -72,6 +75,10 @@
           <button type="button" id="zoom-in" title="放大" aria-label="放大"><svg><use href="#i-plus"/></svg></button>
         </div>
       </div>
+      <button class="immersive-exit" id="immersive-exit" type="button" hidden aria-label="展开操作展台">
+        <span class="immersive-dot" aria-hidden="true"></span>
+        <span>展开操控</span>
+      </button>
       <div class="notice" id="notice" role="status" aria-live="polite"></div>
     </main>
 
@@ -171,5 +178,9 @@
     </div>
     <div class="cut-actions"><button id="original" class="secondary">保留原图</button><button id="extract" class="add">选取整张图</button><button id="accept" class="add" hidden>确认选择</button></div>
   </dialog>
+  <div class="amorsum-stage" id="amorsum-stage" hidden role="dialog" aria-modal="true" aria-label="Amorsum 品牌动态彩蛋">
+    <canvas id="amorsum-canvas"></canvas>
+    <p class="amorsum-caption" id="amorsum-unlock-note">Amorsum · 我爱故我在 · 轻点返回</p>
+  </div>
 </body>
 </html>

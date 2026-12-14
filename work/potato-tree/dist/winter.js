@@ -259,9 +259,9 @@ function valley(W, H, theme) {
       g.translate(w, 0);
       g.scale(-1, 1);
     }
-    const reach = w * (small ? 0.42 : right ? 0.295 : 0.365),
-      sag = small ? 0.036 : 0.088;
-    const at = (f) => -0.015 + sag * Math.sin(Math.PI * (f * 0.96 + 0.16)) + 0.032 * (1 - f);
+    const reach = w * (small ? 0.32 : right ? 0.275 : 0.335),
+      sag = small ? 0.022 : 0.072;
+    const at = (f) => -0.018 + sag * Math.sin(Math.PI * (f * 0.96 + 0.16)) + 0.024 * (1 - f);
     g.beginPath();
     for (let i = 0; i <= 100; i++) g.lineTo((i * reach) / 100, at(i / 100));
     g.strokeStyle = '#5e462a';
@@ -385,9 +385,10 @@ export function winter(scene) {
     const next = aspect.toFixed(4) + state.palette;
     if (next !== key) {
       key = next;
-      const h = Math.min(1500, Math.max(870, stage.clientHeight * scale), 3000 / aspect);
+      const h = Math.min(2200, Math.max(1200, Math.round(stage.clientHeight * scale)), 3400 / aspect);
       map?.dispose();
       map = valley(Math.round(aspect * h), Math.round(h), state.palette);
+      map.anisotropy = 4;
       scene.background = map;
     }
     const density = state.weather === 'off' ? 0 : state.weather === 'full' ? 1.9 : 1;

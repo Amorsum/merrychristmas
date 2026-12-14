@@ -1,28 +1,29 @@
 :root {
   color-scheme: dark;
-  --ground: #061b20;
-  --panel: #0c2425;
-  --glass: rgba(8, 25, 27, 0.54);
-  --glass-strong: rgba(7, 22, 25, 0.72);
-  --glass-hover: rgba(255, 228, 192, 0.12);
-  --glass-border: rgba(255, 215, 162, 0.22);
-  --glass-highlight: rgba(255, 238, 212, 0.16);
-  --text: #fff3e2;
-  --muted: #e6d7c3;
-  --quiet: #a18b89;
-  --gold: #ffcf87;
-  --accent: #ffcf87;
-  --accent-soft: rgba(255, 207, 135, 0.16);
-  --accent-glow: rgba(255, 207, 135, 0.34);
-  --crimson: #942634;
-  --crimson-glow: rgba(176, 48, 66, 0.42);
-  --line: rgba(250, 212, 191, 0.18);
-  --atmosphere: #583142;
-  --atmosphere-edge: #33202e;
+  --ground: #06181c;
+  --panel: #0b2022;
+  --glass: rgba(8, 22, 24, 0.48);
+  --glass-strong: rgba(7, 19, 22, 0.72);
+  --glass-hover: rgba(246, 234, 214, 0.1);
+  --glass-border: rgba(245, 222, 184, 0.18);
+  --glass-highlight: rgba(255, 245, 228, 0.14);
+  --text: #f5efe4;
+  --muted: #ddd1be;
+  --quiet: #9d9086;
+  --gold: #f4cb88;
+  --accent: #f4cb88;
+  --accent-soft: rgba(244, 203, 136, 0.15);
+  --accent-glow: rgba(244, 203, 136, 0.28);
+  --terracotta: #c85a4b;
+  --crimson: #8f2a35;
+  --crimson-glow: rgba(164, 52, 66, 0.36);
+  --line: rgba(245, 226, 200, 0.14);
+  --atmosphere: #522e3e;
+  --atmosphere-edge: #2d1d29;
   --shadow-float:
-    0 14px 36px rgba(2, 10, 13, 0.46),
+    0 12px 32px rgba(2, 9, 12, 0.42),
     inset 0 1px 0 var(--glass-highlight);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.46, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -109,8 +110,9 @@ svg:not(.symbols) {
   gap: 12px;
   padding: calc(14px + var(--safe-top)) var(--edge) 10px;
   z-index: 10;
-  background: linear-gradient(180deg, rgba(4, 15, 18, 0.42) 0%, rgba(4, 15, 18, 0) 100%);
+  background: linear-gradient(180deg, rgba(4, 15, 18, 0.36) 0%, rgba(4, 15, 18, 0) 100%);
   pointer-events: none;
+  transition: opacity 0.42s var(--ease-out);
 }
 .brand {
   display: inline-flex;
@@ -143,16 +145,27 @@ svg:not(.symbols) {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  color: #ffe3ae;
-  background: radial-gradient(circle at 32% 28%, #b33545 0%, #7d1f2c 70%, #5c151f 100%);
-  border: 1px solid rgba(255, 207, 135, 0.48);
+  color: #f3efe6;
+  background: radial-gradient(circle at 32% 28%, #262320 0%, #161513 72%, #0e0d0c 100%);
+  border: 1px solid rgba(244, 203, 136, 0.42);
   box-shadow:
-    0 2px 10px rgba(148, 38, 52, 0.45),
-    inset 0 1px 1px rgba(255, 240, 210, 0.35);
+    0 2px 12px rgba(4, 10, 12, 0.55),
+    inset 0 1px 1px rgba(255, 244, 224, 0.18);
+  transition:
+    transform 0.32s var(--ease-spring),
+    border-color 0.28s var(--ease-out),
+    box-shadow 0.28s var(--ease-out);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.06);
+  border-color: rgba(244, 203, 136, 0.72);
+  box-shadow:
+    0 0 16px rgba(200, 90, 75, 0.34),
+    inset 0 1px 1px rgba(255, 244, 224, 0.28);
 }
 .brand-mark svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .utilities {
   display: flex;
@@ -303,6 +316,9 @@ svg:not(.symbols) {
   z-index: 5;
   pointer-events: none;
   max-width: min(360px, 34vw);
+  transition:
+    opacity 0.44s var(--ease-out),
+    transform 0.48s var(--ease-out);
 }
 .intro[data-enter] {
   animation: intro 0.8s both cubic-bezier(0.22, 1, 0.36, 1);
@@ -367,16 +383,18 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 6px;
-  border-radius: 22px;
+  padding: 5px;
+  border-radius: 20px;
   background: var(--glass);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-float);
   transition:
     border-color 0.42s var(--ease-out),
-    box-shadow 0.42s var(--ease-out);
+    box-shadow 0.42s var(--ease-out),
+    opacity 0.4s var(--ease-out),
+    transform 0.44s var(--ease-out);
 }
 .stage-action {
   min-width: 86px;
@@ -428,6 +446,9 @@ h1 {
   pointer-events: none;
   color: var(--text);
   font-size: 13px;
+  transition:
+    opacity 0.38s var(--ease-out),
+    transform 0.44s var(--ease-out);
 }
 .zoom {
   display: flex;
@@ -551,19 +572,20 @@ h1 {
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 24px);
-  padding: 7px 8px 7px 14px;
+  padding: 6px 7px 6px 13px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--glass-strong);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   box-shadow:
-    0 18px 46px rgba(2, 10, 13, 0.56),
-    0 0 28px color-mix(in srgb, var(--accent-glow) 35%, transparent),
+    0 16px 40px rgba(2, 9, 12, 0.5),
     inset 0 1px 0 var(--glass-highlight);
   transition:
     border-color 0.42s var(--ease-out),
-    box-shadow 0.42s var(--ease-out);
+    box-shadow 0.42s var(--ease-out),
+    opacity 0.38s var(--ease-out),
+    transform 0.46s var(--ease-out);
 }
 .form-controls,
 .light-controls,
@@ -1256,10 +1278,10 @@ textarea::placeholder {
 }
 @media (max-width: 700px) {
   .masthead {
-    padding: calc(10px + var(--safe-top)) 14px 8px;
+    padding: calc(10px + var(--safe-top)) 14px 6px;
   }
   .brand {
-    padding: 4px 11px 4px 5px;
+    padding: 3px 11px 3px 4px;
     gap: 8px;
   }
   .brand-mark {
@@ -1267,40 +1289,46 @@ textarea::placeholder {
     height: 30px;
   }
   .brand-mark svg {
-    width: 17px;
-    height: 17px;
+    width: 21px;
+    height: 21px;
   }
   .intro {
-    top: calc(74px + var(--safe-top));
-    left: 16px;
+    top: calc(68px + var(--safe-top));
+    left: 15px;
     transform: none;
-    max-width: 62vw;
+    max-width: 56vw;
   }
   h1,
   .intro h1 {
-    font-size: clamp(28px, 7.6vw, 38px);
+    font-size: clamp(22px, 6.2vw, 28px);
+    letter-spacing: -0.02em;
   }
   .english {
-    font-size: 16px;
-    margin-top: 4px;
+    font-size: 13px;
+    margin-top: 2px;
+    opacity: 0.88;
   }
   .stage-hint {
     display: none;
   }
   .stage-tools {
-    top: calc(74px + var(--safe-top));
-    right: 14px;
+    top: calc(64px + var(--safe-top));
+    right: 12px;
     translate: none;
-    gap: 3px;
+    gap: 2px;
     padding: 4px;
     border-radius: 999px;
   }
   .stage-action {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 34px;
+    min-height: 34px;
     padding: 0;
     justify-content: center;
     border-radius: 50%;
+  }
+  .stage-action svg {
+    width: 15px;
+    height: 15px;
   }
   .stage-action span {
     position: absolute;
@@ -1313,15 +1341,34 @@ textarea::placeholder {
   .stage-meta {
     left: 14px;
     right: 14px;
-    bottom: calc(122px + var(--safe-bottom));
+    bottom: calc(104px + var(--safe-bottom));
+    font-size: 11.5px;
   }
   .counter {
-    padding-left: 10px;
+    padding-left: 9px;
     gap: 4px;
-    font-size: 12px;
+    font-size: 11.5px;
+    background: rgba(7, 20, 22, 0.36);
   }
   #reset-count {
-    padding-inline: 9px;
+    min-height: 30px;
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
+  .zoom {
+    background: rgba(7, 20, 22, 0.36);
+  }
+  .zoom button {
+    min-width: 30px;
+    height: 30px;
+  }
+  .zoom svg {
+    width: 14px;
+    height: 14px;
+  }
+  #zoom-reset {
+    width: 40px;
+    font-size: 11.5px;
   }
   .control-bar {
     left: 12px;
@@ -1329,12 +1376,13 @@ textarea::placeholder {
     transform: none;
     width: auto;
     max-width: none;
-    bottom: calc(12px + var(--safe-bottom));
+    bottom: calc(10px + var(--safe-bottom));
     display: grid;
     grid-template-columns: 1fr auto;
-    padding: 8px 10px;
-    gap: 7px 8px;
-    border-radius: 22px;
+    padding: 6px 8px;
+    gap: 5px 8px;
+    border-radius: 20px;
+    background: rgba(7, 19, 22, 0.66);
   }
   .dock-divider {
     display: none;
@@ -1350,42 +1398,45 @@ textarea::placeholder {
     padding: 2px;
   }
   .shape {
-    min-height: 36px;
-    padding: 4px 2px;
-    font-size: 12.5px;
+    min-height: 32px;
+    padding: 3px 2px;
+    font-size: 12px;
     gap: 3px;
   }
   .shape svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
   }
   .light-controls {
     margin-left: 0;
-    gap: 2px;
+    gap: 1px;
   }
   .swatch {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .swatch::before {
-    inset: 9px;
+    width: 15px;
+    height: 15px;
+    inset: 8.5px;
   }
   .swatch::after {
-    inset: 5px;
+    inset: 4px;
   }
   .control-bar .add {
-    min-height: 38px;
-    padding: 6px 14px;
-    font-size: 13.5px;
+    min-height: 34px;
+    padding: 5px 13px;
+    font-size: 13px;
   }
   .notice {
-    bottom: calc(162px + var(--safe-bottom));
+    bottom: calc(144px + var(--safe-bottom));
     max-width: calc(100vw - 28px);
     padding: 6px 14px;
     font-size: 12.5px;
   }
   .ornament-trigger {
-    width: 38px;
+    width: 36px;
+    height: 36px;
     padding-inline: 0;
   }
   .ornament-trigger span {
@@ -1395,8 +1446,12 @@ textarea::placeholder {
     height: 1px;
     overflow: hidden;
   }
+  .utility {
+    width: 36px;
+    height: 36px;
+  }
   .placement {
-    top: calc(128px + var(--safe-top));
+    top: calc(114px + var(--safe-top));
   }
 }
 @media (max-width: 365px) {
@@ -1906,4 +1961,138 @@ textarea::placeholder {
     height: 34px;
     padding: 0;
   }
+}
+
+/* --- Immersive Observation Mode & Active Gesture Fade --- */
+html[data-interacting='true'] .control-bar,
+html[data-interacting='true'] .stage-tools,
+html[data-interacting='true'] .stage-meta,
+html[data-interacting='true'] .intro {
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+html[data-interacting='true'] .intro {
+  animation: none;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+html[data-immersive='true'] .control-bar {
+  opacity: 0;
+  transform: translateX(-50%) translateY(130%);
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  html[data-interacting='true'] .intro {
+  animation: none;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+html[data-immersive='true'] .control-bar {
+    transform: translateY(130%);
+  }
+}
+html[data-immersive='true'] .stage-tools {
+  opacity: 0;
+  transform: translateX(130%);
+  pointer-events: none;
+}
+html[data-immersive='true'] .stage-meta {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+html[data-immersive='true'] .intro {
+  animation: none;
+  opacity: 0;
+  transform: translateY(calc(-50% - 8px));
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  html[data-immersive='true'] .intro {
+    transform: translateY(-8px);
+  }
+}
+html[data-immersive='true'] .masthead {
+  opacity: 0.44;
+}
+html[data-immersive='true'] .masthead:hover {
+  opacity: 0.96;
+}
+
+.immersive-exit {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(8, 21, 24, 0.56);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  animation: notice-in 0.34s var(--ease-out) both;
+}
+.immersive-exit:hover {
+  background: rgba(12, 30, 34, 0.78);
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.immersive-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  box-shadow: 0 0 8px rgba(200, 90, 75, 0.72);
+}
+
+/* --- Amorsum Personal Brand Easter Egg Overlay --- */
+.amorsum-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: #12110f;
+  opacity: 0;
+  transition: opacity 0.42s var(--ease-out);
+  cursor: pointer;
+  user-select: none;
+}
+.amorsum-stage.is-visible {
+  opacity: 1;
+}
+#amorsum-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.amorsum-caption {
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + var(--safe-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(243, 239, 230, 0.06);
+  border: 1px solid rgba(243, 239, 230, 0.14);
+  color: rgba(243, 239, 230, 0.76);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
 }

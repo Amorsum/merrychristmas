@@ -269,6 +269,10 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
   renderChoices();
   return {
     upload,
+    refresh() {
+      renderChoices();
+      syncScope();
+    },
     get defaultId() {
       return library.defaultId;
     },

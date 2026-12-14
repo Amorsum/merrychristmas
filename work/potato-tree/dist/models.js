@@ -13,11 +13,12 @@ export function texture(size, draw) {
   draw(canvas.getContext('2d'), size);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
   return map;
 }
 
 export function makeGlowMap() {
-  return texture(96, (ctx, size) => {
+  return texture(128, (ctx, size) => {
     const mid = size / 2;
     const fade = ctx.createRadialGradient(mid, mid, 0, mid, mid, mid);
     for (const [at, alpha] of [
@@ -35,24 +36,25 @@ export function makeGlowMap() {
 }
 
 function potatoSkin() {
-  return texture(256, (ctx, size) => {
+  return texture(512, (ctx, size) => {
     const random = rng(3387);
     ctx.fillStyle = '#d8944d';
     ctx.fillRect(0, 0, size, size);
-    for (let i = 0; i < 4900; i++) {
+    const k = size / 256;
+    for (let i = 0; i < 6200; i++) {
       const x = random() * size;
       const y = random() * size;
-      const radius = 0.3 + random() ** 3 * 5;
-      ctx.fillStyle = i % 3 ? 'rgba(111,54,30,.14)' : 'rgba(255,222,153,.24)';
+      const radius = (0.3 + random() ** 3 * 5) * k;
+      ctx.fillStyle = i % 3 ? 'rgba(111,54,30,.13)' : 'rgba(255,222,153,.22)';
       ctx.beginPath();
       ctx.ellipse(x, y, radius * 1.45, radius, random() * 6, 0, Math.PI * 2);
       ctx.fill();
     }
-    for (let i = 0; i < 122; i++) {
+    for (let i = 0; i < 140; i++) {
       const x = random() * size;
       const y = random() * size;
-      const radius = 0.5 + random() ** 2 * 2;
-      ctx.fillStyle = 'rgba(103,46,25,.5)';
+      const radius = (0.5 + random() ** 2 * 2) * k;
+      ctx.fillStyle = 'rgba(103,46,25,.48)';
       ctx.beginPath();
       ctx.ellipse(x, y, radius * 1.5, radius, i, 0, Math.PI * 2);
       ctx.fill();
@@ -61,7 +63,8 @@ function potatoSkin() {
 }
 
 function potatoFace(expression) {
-  return texture(128, (ctx) => {
+  return texture(256, (ctx, size) => {
+    ctx.scale(size / 128, size / 128);
     for (const x of [27, 101]) {
       const blush = ctx.createRadialGradient(x, 72, 0, x, 72, 14);
       blush.addColorStop(0, 'rgba(224,97,75,.9)');
@@ -135,7 +138,7 @@ export function buildPotatoes() {
     emissive: 0x6f351b,
     emissiveIntensity: 0.47,
   });
-  const body = new T.SphereGeometry(1, 24, 18);
+  const body = new T.SphereGeometry(1, 28, 20);
   const vertices = body.getAttribute('position');
   for (let i = 0; i < vertices.count; i++) {
     const x = vertices.getX(i);
@@ -178,52 +181,104 @@ export function buildPotatoes() {
       phase: random() * Math.PI * 2,
       started: -10,
       target: new T.Vector3(),
+      orbitMeta: null,
     };
   };
 }
 
-export function arrange(item, layout, count) {
+// Sculpted 3D formations with genuine depth, rhythm and live orbital metadata.
+export function arrange(item, layout, count, elapsed = 0) {
   const i = item.index;
-  const a = i * 2.399963;
+  const u = count > 1 ? i / (count - 1) : 0;
+  const golden = i * 2.399963229728653;
   const target = item.target;
+  item.orbitMeta = null;
+
   switch (layout) {
     case 'heart': {
-      const theta = ((Math.floor(i / 2) + (i % 2) * 0.37) * Math.PI * 2) / Math.ceil(count / 2);
-      const s = i % 2 ? 0.67 : 1;
-      const x = 16 * Math.sin(theta) ** 3 * 0.165 * s;
-      const y =
+      // Plush 3D volumetric heart: crisp outer silhouette + airy front/back pillowed contour.
+      const shell = i % 3;
+      const shellCount = Math.max(1, Math.ceil(count / 3));
+      const rank = Math.floor(i / 3);
+      const theta = ((rank + shell * 0.34) / shellCount) * Math.PI * 2;
+      const hx = 16 * Math.sin(theta) ** 3;
+      const hy =
         13 * Math.cos(theta) - 5 * Math.cos(2 * theta) - 2 * Math.cos(3 * theta) - Math.cos(4 * theta);
-      return target.set(x, 4.04 + y * 0.171 * s, i % 2 ? 0.56 : -0.13);
+      const scale = shell === 0 ? 1.06 : shell === 1 ? 0.76 : 0.46;
+      const zSign = shell === 0 ? Math.sin(theta * 2) * 0.18 : shell === 1 ? 0.72 : -0.68;
+      const pillow = (1 - Math.abs(Math.sin(theta)) * 0.22) * zSign;
+      return target.set(hx * 0.182 * scale, 4.18 + hy * 0.18 * scale, pillow);
     }
+
     case 'lake': {
-      const radius = 1.1 + (i % 4) * 0.6;
-      return target.set(
-        Math.cos(a) * radius,
-        1.2 + (i % 4) * 0.99 + Math.sin(a * 2) * 0.36,
-        Math.sin(a) * radius,
-      );
+      // Airy floating water-lantern spiral hovering over the mirror lake with clear open reflection space.
+      const rNorm = Math.sqrt((i + 0.5) / Math.max(1, count));
+      const radius = 0.78 + rNorm * 3.1;
+      const x = Math.cos(golden) * radius;
+      const z = Math.sin(golden) * radius * 0.82;
+      const amphitheater = Math.max(0, -z / 2.8) * 1.12;
+      const ripple = 0.26 * Math.sin(radius * 1.9 - golden * 0.35);
+      const y = 0.72 + rNorm * 1.38 + amphitheater + ripple;
+      return target.set(x, y, z);
     }
+
     case 'stars': {
-      const spread = 1.7 + (i % 8) * 0.15;
-      return target.set(
-        Math.sin(a) * spread + Math.sin(a * 0.53) * 0.85,
-        0.72 + 6.1 * (((i * 17) % count) / count),
-        Math.cos(a) * (1.12 + (i % 4) * 0.43),
-      );
+      // Wide sweeping 3D tilted dual-arm spiral galaxy across the winter night sky.
+      const arm = i % 2;
+      const rank = Math.floor(i / 2) / Math.max(1, Math.ceil(count / 2) - 1);
+      const radius = 0.58 + Math.pow(rank, 0.76) * 3.55;
+      const angle = arm * Math.PI + rank * Math.PI * 2.55 + Math.sin(i * 12.7) * 0.2;
+      const localX = Math.cos(angle) * radius;
+      const localZ = Math.sin(angle) * radius;
+      const localY = Math.sin(i * 7.3) * 0.42 * (1 - 0.3 * rank) + (rank - 0.5) * 0.64;
+      const tiltX = 0.46;
+      const tiltZ = -0.32;
+      const y1 = localY * Math.cos(tiltX) - localZ * Math.sin(tiltX);
+      const z1 = localY * Math.sin(tiltX) + localZ * Math.cos(tiltX);
+      const x2 = localX * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
+      const y2 = localX * Math.sin(tiltZ) + y1 * Math.cos(tiltZ);
+      return target.set(x2, 4.08 + y2 * 1.08, z1 * 0.88);
     }
+
     case 'orbit': {
-      if (!i) return target.set(0, 3.8, 0.48);
-      const ring = i % 4;
-      const theta = (Math.floor(i / 4) / Math.ceil(count / 4)) * 2 * Math.PI + ring * 0.54;
-      const radius = 0.77 + ring * 0.65;
-      return target.set(
-        Math.cos(theta) * radius,
-        3.8 + Math.sin(theta) * (0.42 + ring * 0.62),
-        Math.sin(theta + ring * 0.34) * (0.52 + ring * 0.49),
-      );
+      // Wide multi-inclination armillary planetary rings that smoothly revolve around the luminous star core.
+      const rings = [
+        { rx: 1.45, rz: 1.28, tiltX: 0.36, tiltZ: 0.26, speed: 0.42 },
+        { rx: 2.22, rz: 1.98, tiltX: -0.44, tiltZ: -0.32, speed: -0.32 },
+        { rx: 2.98, rz: 2.66, tiltX: 0.54, tiltZ: -0.2, speed: 0.24 },
+        { rx: 3.68, rz: 3.24, tiltX: -0.28, tiltZ: 0.46, speed: -0.18 },
+      ];
+      // Assign ornaments proportionally by ring circumference so density feels balanced.
+      const weights = [0.15, 0.23, 0.29, 0.33];
+      let ringIdx = 0;
+      let acc = 0;
+      for (let r = 0; r < rings.length; r++) {
+        acc += weights[r];
+        if (u <= acc || r === rings.length - 1) {
+          ringIdx = r;
+          break;
+        }
+      }
+      const ring = rings[ringIdx];
+      const startFrac = weights.slice(0, ringIdx).reduce((a, b) => a + b, 0);
+      const localFrac = (u - startFrac) / weights[ringIdx];
+      const baseAngle = localFrac * Math.PI * 2 + ringIdx * 0.9;
+      item.orbitMeta = { ring, baseAngle };
+      return orbitPosition(ring, baseAngle + elapsed * ring.speed, target);
     }
+
     default:
       // In tree mode the suspension system owns the position below each rail hook.
       return target;
   }
+}
+
+export function orbitPosition(ring, angle, out = new T.Vector3()) {
+  const lx = Math.cos(angle) * ring.rx;
+  const lz = Math.sin(angle) * ring.rz;
+  const y1 = -lz * Math.sin(ring.tiltX);
+  const z1 = lz * Math.cos(ring.tiltX);
+  const x2 = lx * Math.cos(ring.tiltZ) - y1 * Math.sin(ring.tiltZ);
+  const y2 = lx * Math.sin(ring.tiltZ) + y1 * Math.cos(ring.tiltZ);
+  return out.set(x2, 3.85 + y2, z1);
 }

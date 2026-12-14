@@ -1,4 +1,78 @@
 import * as T from './vendor/three.module.js';
+import { drawAmorsumMark } from './amorsum.js';
+
+function amorsumBadgeFactory() {
+  // High-res medallion face featuring the exact Amorsum AS heart-loop & terracotta dot.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const cx = 256;
+  const cy = 256;
+  const bg = ctx.createRadialGradient(cx, cy - 30, 18, cx, cy, 248);
+  bg.addColorStop(0, '#2a2622');
+  bg.addColorStop(0.62, '#171513');
+  bg.addColorStop(1, '#0e0d0c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 512);
+  // Hairline antique-gold inner ring
+  ctx.strokeStyle = 'rgba(245, 206, 138, 0.52)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(245, 206, 138, 0.2)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 208, 0, Math.PI * 2);
+  ctx.stroke();
+  // Exact AS Heart-Loop vector emblem
+  drawAmorsumMark(ctx, cx, cy - 12, 274, { fg: '#F5EFE4', accent: '#C85A4B', strokeWidth: 8.6 });
+  // Delicate footer inscription
+  ctx.fillStyle = 'rgba(232, 214, 186, 0.72)';
+  ctx.font = 'italic 400 22px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('amo ergo sum', cx, 412);
+
+  const faceMap = new T.CanvasTexture(canvas);
+  faceMap.colorSpace = T.SRGBColorSpace;
+  faceMap.anisotropy = 4;
+
+  const coin = new T.CylinderGeometry(0.285, 0.285, 0.056, 40);
+  coin.rotateX(Math.PI / 2);
+  const edgeMat = new T.MeshStandardMaterial({
+    color: 0xe9be79,
+    metalness: 0.68,
+    roughness: 0.28,
+    emissive: 0x5c3416,
+    emissiveIntensity: 0.35,
+  });
+  const faceMat = new T.MeshStandardMaterial({
+    map: faceMap,
+    roughness: 0.42,
+    metalness: 0.14,
+    emissive: 0x3b2c20,
+    emissiveIntensity: 0.26,
+  });
+  const bezel = new T.TorusGeometry(0.288, 0.017, 10, 44);
+  const cap = new T.CylinderGeometry(0.044, 0.056, 0.064, 14);
+  const backDisc = new T.CircleGeometry(0.276, 40);
+
+  return () => {
+    const model = new T.Group();
+    const disc = new T.Mesh(coin, [edgeMat, faceMat, faceMat]);
+    const front = new T.Mesh(backDisc, faceMat);
+    front.position.z = 0.0295;
+    const back = new T.Mesh(backDisc, faceMat);
+    back.position.z = -0.0295;
+    back.rotation.y = Math.PI;
+    const rim = new T.Mesh(bezel, edgeMat);
+    const neck = new T.Mesh(cap, edgeMat);
+    neck.position.y = 0.305;
+    model.add(disc, front, back, rim, neck);
+    return { model, tieY: 0.36 };
+  };
+}
 
 function starFactory() {
   const outline = new T.Shape();
@@ -68,6 +142,7 @@ export function buildOrnamentModels() {
   const makers = new Map([
     ['star', starFactory()],
     ['bauble', baubleFactory()],
+    ['amorsum', amorsumBadgeFactory()],
   ]);
   const loading = new Map();
 

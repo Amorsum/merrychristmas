@@ -4,6 +4,8 @@ export const presets = [
   { id: 'star', name: '星星', icon: '#i-stars' },
   { id: 'bauble', name: '彩球', icon: '#i-orbit' },
 ];
+export const amorsumPreset = { id: 'amorsum', name: 'Amorsum 心环', icon: '#i-amorsum' };
+const unlockKey = 'amorsum-easter-unlocked-v1';
 export const imageLimit = 32;
 const storageKey = 'potato-ornament-library-v1';
 const imageSource = /^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
@@ -13,7 +15,7 @@ function loadState(storage) {
     const raw = JSON.parse(storage.getItem(storageKey) ?? '{}');
     if (!raw || typeof raw !== 'object') throw new Error('Invalid ornament library');
     const images = [];
-    const keys = new Set(presets.map((item) => item.id));
+    const keys = new Set([...presets.map((item) => item.id), amorsumPreset.id]);
     if (Array.isArray(raw.images)) {
       for (const image of raw.images.slice(0, imageLimit)) {
         if (
@@ -88,6 +90,15 @@ export async function openLibrary(storage, warning = () => {}) {
       }
   }
   if (!db) warning('本地存储不可用，更改只在当前页面有效');
+  let amorsumUnlocked = false;
+  try {
+    amorsumUnlocked =
+      storage?.getItem?.(unlockKey) === '1' ||
+      state.ids.includes(amorsumPreset.id) ||
+      state.list.includes(amorsumPreset.id);
+  } catch {
+    amorsumUnlocked = state.ids.includes(amorsumPreset.id) || state.list.includes(amorsumPreset.id);
+  }
   function save() {
     if (!db) return warning('更改只在当前页面有效');
     put(db, state).catch(() => warning('未能保存，请清理浏览器空间后重试'));
@@ -107,7 +118,18 @@ export async function openLibrary(storage, warning = () => {}) {
       return state.list.length;
     },
     get choices() {
-      return [...presets, ...state.images];
+      return [...presets, ...(amorsumUnlocked ? [amorsumPreset] : []), ...state.images];
+    },
+    get amorsumUnlocked() {
+      return amorsumUnlocked;
+    },
+    unlockAmorsum() {
+      const first = !amorsumUnlocked;
+      amorsumUnlocked = true;
+      try {
+        storage?.setItem?.(unlockKey, '1');
+      } catch {}
+      return first;
     },
     get images() {
       return state.images.slice();
