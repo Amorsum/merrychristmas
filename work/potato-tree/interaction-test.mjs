@@ -45,7 +45,12 @@ try {
       const preview = document.querySelector('#capture-image');
       await preview.decode();
       if (preview.src !== document.querySelector('#capture-download').href) throw Error('Preview mismatch');
-      const data = await (await fetch(preview.src)).arrayBuffer();
+      const canvas = document.createElement('canvas');
+      canvas.width = preview.naturalWidth;
+      canvas.height = preview.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(preview, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)));
     });
   const clean = await photo();
@@ -95,6 +100,43 @@ try {
   await click('#ornament-apply');
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#scene').width > 300);
+  // All slots now use the uploaded cutout. Find a real hit away from its edge.
+  await page.waitForTimeout(1400);
+  const findOrnament = () =>
+    page.evaluate(() => {
+      const scene = document.querySelector('#scene');
+      function hit(x, y) {
+        scene.dispatchEvent(
+          new PointerEvent('pointermove', {
+            pointerType: 'mouse',
+            clientX: x,
+            clientY: y,
+          }),
+        );
+        return scene.classList.contains('over-ornament');
+      }
+      for (let y = 390; y < 600; y += 4) {
+        for (let x = 100; x < 290; x += 4) {
+          if (hit(x, y) && hit(x - 4, y) && hit(x + 4, y) && hit(x, y - 4) && hit(x, y + 4)) return [x, y];
+        }
+      }
+      throw Error('No image ornament found');
+    });
+  await page.touchscreen.tap(...(await findOrnament()));
+  await page.waitForTimeout(500);
+  assert.equal(
+    await page.locator('dialog[open]').count(),
+    0,
+    'Tapping a cutout should swing it without editing',
+  );
+  const [x, y] = await findOrnament();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 55, y - 45, { steps: 8 });
+  assert.ok(await page.isVisible('#scene.dragging'));
+  await page.mouse.up();
+  assert.equal(await page.locator('#scene.dragging, dialog[open]').count(), 0);
+  console.log('Tree cutout tap and drag stay on the scene');
   await click('#ornaments');
   await click('#ornament-edit');
   await page.waitForSelector('#cut[open]');

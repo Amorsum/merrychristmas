@@ -270,7 +270,7 @@ async function run() {
     }
   }
 
-  function hang(map, kind, aspect, animate, file) {
+  function hang(map, kind, aspect, animate) {
     const priorCards = cards.filter((card) => card.kind === kind);
     if (priorCards.length >= (kind === 'note' ? 6 : 4)) {
       const old = priorCards[0];
@@ -292,7 +292,6 @@ async function run() {
     const j = cards.length;
     const it = {
       kind,
-      file,
       group,
       tie,
       mesh: card,
@@ -326,7 +325,7 @@ async function run() {
     hang(map, 'note', 0.91, animate);
   }
 
-  function hangPhoto(image, file) {
+  function hangPhoto(image) {
     const aspect = T.MathUtils.clamp(image.width / image.height, 0.59, 1.68);
     const map = texture(256, (ctx, size) => {
       ctx.fillStyle = '#f9d5a7';
@@ -346,7 +345,7 @@ async function run() {
         size - 26,
       );
     });
-    hang(map, 'photo', aspect, true, file);
+    hang(map, 'photo', aspect, true);
   }
 
   const ray = new T.Raycaster();
@@ -385,14 +384,6 @@ async function run() {
     }
     if (it.kind === 'note') {
       $('notes-dialog').showModal();
-      return;
-    }
-    if (it.kind === 'photo') {
-      ornamentEditor.upload(it.file, false);
-      return;
-    }
-    if (it.info) {
-      ornamentEditor.editSaved(it.ornamentId);
       return;
     }
     if (state.shape === 'tree' && state.motion > 0.01 && !transit) suspension.tap(it, state.motion);

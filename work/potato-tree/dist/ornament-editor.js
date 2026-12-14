@@ -200,7 +200,7 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
       const result = await editImage(file, asPhoto, count(), capacity, previous);
       if (!result) return;
       if (result.photo) {
-        hangPhoto(result.photo, file);
+        hangPhoto(result.photo);
         announce('照片挂好了');
         return;
       }
@@ -269,7 +269,6 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
   renderChoices();
   return {
     upload,
-    editSaved,
     get defaultId() {
       return library.defaultId;
     },
