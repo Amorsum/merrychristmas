@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "esbuild": "0.25.12",
+    "fake-indexeddb": "6.2.4",
+    "onnxruntime-web": "1.22.0",
+    "playwright-core": "1.56.1"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node standalone.mjs",
+    "start": "node preview.mjs",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

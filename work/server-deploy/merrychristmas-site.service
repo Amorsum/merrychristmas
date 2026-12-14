@@ -1,0 +1,20 @@
+[Unit]
+Description=Merry Christmas interactive Potato Tree
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/merrychristmas
+ExecStart=/usr/bin/python3 -I /var/www/merrychristmas/merrychristmas.py
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+TasksMax=80
+MemoryMax=96M
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

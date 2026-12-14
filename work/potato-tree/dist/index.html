@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2121">
+  <meta name="description" content="在 Amorsum 圣诞工坊，把照片做成挂件，装点自己的 3D 圣诞树。">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <title>Amorsum 圣诞工坊 · Merry Christmas</title>
+  <link rel="icon" href="potato.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-potato" viewBox="0 0 24 24"><path d="M21 11.5c.6 5.4-3.3 9.4-9.1 9.3-5.5 0-9.4-3-9.4-7.8C2.5 8.2 6.7 3 12.2 3c4.8 0 8.2 3.2 8.8 8.5Z"/><path d="M8 13h.01M15.5 9h.01M15 16.8h.01" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 4 6h-2l5 6h-4l4 4H5l4-4H5l5-6H8l4-6Zm0 16v3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.6 6.2c-2-2.1-5.1-2.1-7.1 0L12 7.8l-1.5-1.6a5 5 0 0 0-7.1 7L12 21l8.6-7.8a5 5 0 0 0 0-7Z"/></symbol>
+    <symbol id="i-lake" viewBox="0 0 24 24"><path d="M3 13h18M6 17h12M9 21h6M8 9l4-6 4 6Z"/></symbol>
+    <symbol id="i-stars" viewBox="0 0 24 24"><path d="m11 3 2.1 5.9L19 11l-5.9 2.1L11 19l-2.1-5.9L3 11l5.9-2.1L11 3Zm8 11 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-35 12 12)"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l3-6 5 12 3-6h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 1 1 2 6M4 5v6h6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.8" rx="3.5" ry="2.7"/><ellipse cx="17.5" cy="15.8" rx="3.5" ry="2.7"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 3v5m0 4v9m6-18v10m0 4v4m6-18v3m0 4v11M3 8h6m0 9h6m0-11h6"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M20 3H4v18h10l6-6V3Zm-6 18v-6h6M7 8h10M7 12h7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="M4 12h16M7 9l-3 3 3 3m10-6 3 3-3 3"/></symbol>
+  </svg>
+  <div class="installation">
+    <header class="masthead">
+      <a href="#title" class="brand" aria-label="Amorsum 圣诞工坊"><span class="brand-mark"><svg><use href="#i-tree"/></svg></span><span class="brand-name">Amorsum <span>圣诞工坊</span></span></a>
+      <div class="utilities" aria-label="圣诞工坊工具">
+        <button class="utility ornament-trigger" id="ornaments" type="button" aria-label="换挂件" title="换挂件"><svg><use href="#i-stars"/></svg><span>换挂件</span></button>
+        <button class="utility" id="sound" type="button" data-state="idle" aria-label="播放背景音乐 Jingle Bell Rock" aria-pressed="false" title="播放 Jingle Bell Rock"><svg><use href="#i-music"/></svg><span class="sound-label">音乐</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        <button class="utility" id="capture" type="button" aria-label="保存画面" title="保存画面"><svg><use href="#i-camera"/></svg></button>
+        <button class="utility" id="settings" type="button" aria-label="打开场景设置" title="场景设置"><svg><use href="#i-sliders"/></svg></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-labelledby="title">
+      <div class="stage-floor" aria-hidden="true"></div>
+      <canvas id="scene" tabindex="0" aria-label="挂件装置。拖动或按方向键旋转，树形下可拖动挂件，松手回摆。"></canvas>
+      <p class="fallback" id="fallback" hidden>这个浏览器暂时无法显示 3D 装置。</p>
+      <div class="placement" id="ornament-placement" hidden>
+        <span role="status">点一下要替换的挂件</span>
+        <button type="button" id="ornament-cancel">取消</button>
+      </div>
+      <div class="intro" data-enter>
+        <h1 id="title">圣诞树</h1>
+        <p class="english" lang="en">Merry Christmas</p>
+        <p class="stage-hint"><svg><use href="#i-drag"/></svg><span>拖动空白旋转 · 拨动挂件回摆</span></p>
+      </div>
+      <div class="stage-tools" aria-label="舞台快捷操作">
+        <button class="stage-action" id="wave" type="button" title="摇一摇"><svg><use href="#i-wave"/></svg><span>摇一摇</span></button>
+        <button class="stage-action" id="notes" type="button" title="挂便笺"><svg><use href="#i-note"/></svg><span>挂便笺</span></button>
+        <button class="stage-action" id="reset" type="button" title="重置"><svg><use href="#i-reset"/></svg><span>重置</span></button>
+      </div>
+      <div class="stage-meta">
+        <span class="counter"><span class="counter-dot"></span><output id="count">64</output> <span id="ornament-unit">颗土豆</span></span>
+      </div>
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    </main>
+
+    <div class="control-bar" aria-label="装置控制">
+      <div class="form-controls" role="group" aria-label="切换队形">
+        <span class="control-label">队形</span>
+        <div class="shapes">
+          <button type="button" class="shape" data-shape="tree" aria-pressed="true"><svg><use href="#i-tree"/></svg><span>树形</span></button>
+          <button type="button" class="shape" data-shape="heart" aria-pressed="false"><svg><use href="#i-heart"/></svg><span>爱心</span></button>
+          <button type="button" class="shape" data-shape="lake" aria-pressed="false"><svg><use href="#i-lake"/></svg><span>镜湖</span></button>
+          <button type="button" class="shape" data-shape="stars" aria-pressed="false"><svg><use href="#i-stars"/></svg><span>星群</span></button>
+          <button type="button" class="shape" data-shape="orbit" aria-pressed="false"><svg><use href="#i-orbit"/></svg><span>轨道</span></button>
+        </div>
+      </div>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <div class="light-controls" role="group" aria-label="切换灯色">
+        <span class="control-label">灯光</span>
+        <button class="swatch" type="button" style="--swatch:#ffc27d" data-palette="ember" aria-label="琥珀金" title="琥珀金" aria-pressed="true"></button>
+        <button class="swatch" type="button" style="--swatch:#f88faf" data-palette="rose" aria-label="玫瑰粉" title="玫瑰粉" aria-pressed="false"></button>
+        <button class="swatch" type="button" style="--swatch:#86d8bb" data-palette="mint" aria-label="薄荷绿" title="薄荷绿" aria-pressed="false"></button>
+        <button class="swatch" type="button" style="--swatch:#9fb9ff" data-palette="ice" aria-label="冰川蓝" title="冰川蓝" aria-pressed="false"></button>
+      </div>
+      <button class="add" type="button" id="add"><svg><use href="#i-plus"/></svg><span id="add-label">加一颗</span></button>
+    </div>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-heading"><h2 id="settings-title">场景设置</h2><button value="close" class="utility" aria-label="关闭场景设置"><svg><use href="#i-close"/></svg></button></form>
+    <label class="dialog-field">音乐音量<input id="volume" type="range" min="0" max="100" value="42"></label>
+    <label class="dialog-field">飘雪和彩带<select id="weather"><option value="soft">轻柔</option><option value="full">缤纷</option><option value="off">关闭</option></select></label>
+    <label class="dialog-field">摇晃幅度<input id="motion" type="range" min="0" max="100" value="45"></label>
+    <label class="dialog-field">灯光亮度<input id="brightness" type="range" min="30" max="100" value="76"></label>
+    <label class="dialog-field" for="view">观察角度
+      <select id="view"><option value="normal">标准</option><option value="low">仰视</option><option value="close">近景</option></select>
+    </label>
+    <div class="dialog-actions"><button class="secondary" type="button" id="breeze" aria-pressed="false">开启微风</button><button class="secondary" type="button" id="batch">添加 8 颗</button></div>
+    <label class="upload">挂一张照片<input id="artwork" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+  </dialog>
+
+  <dialog id="notes-dialog" aria-labelledby="notes-title">
+    <form method="dialog" class="dialog-heading"><h2 id="notes-title">圣诞便笺</h2><button value="close" class="utility" aria-label="关闭便笺"><svg><use href="#i-close"/></svg></button></form>
+    <form id="note-form">
+      <label for="note-text" class="note-label">写几句话挂到圣诞树上</label>
+      <textarea id="note-text" required maxlength="100" rows="3" placeholder="写下此刻的圣诞心愿或祝福…"></textarea>
+      <button class="add" type="submit"><svg><use href="#i-plus"/></svg>挂上便笺</button>
+    </form>
+    <div class="saved-notes" id="saved-notes" aria-label="已挂便笺"></div>
+  </dialog>
+  <dialog id="capture-dialog" aria-labelledby="capture-title">
+    <form method="dialog" class="dialog-heading"><h2 id="capture-title">圣诞留影</h2><button value="close" class="utility" aria-label="关闭圣诞留影"><svg><use href="#i-close"/></svg></button></form>
+    <figure class="postcard-frame">
+      <img id="capture-image" alt="圣诞树当前画面的预览">
+      <figcaption class="postcard-caption"><span>Amorsum 圣诞工坊</span><span lang="en">Merry Christmas</span></figcaption>
+    </figure>
+    <a class="add capture-download" id="capture-download" download="amorsum-christmas.png">下载圣诞留影 PNG</a>
+  </dialog>
+  <dialog id="ornaments-dialog" aria-labelledby="ornaments-title">
+    <form method="dialog" class="dialog-heading"><h2 id="ornaments-title">换挂件</h2><button value="close" class="utility" aria-label="关闭换挂件"><svg><use href="#i-close"/></svg></button></form>
+    <form id="ornament-form">
+      <fieldset class="ornament-fieldset">
+        <legend>选择挂件</legend>
+        <label class="mix"><input type="checkbox" id="mix"> 多选均分</label>
+        <div class="ornament-choices" id="ornament-choices"></div>
+      </fieldset>
+      <div class="ornament-upload">
+        <label class="ornament-file secondary" for="ornament-image"><svg><use href="#i-plus"/></svg>添加图片 · 抠图
+          <input type="file" id="ornament-image" accept="image/png,image/jpeg,image/webp,image/gif,image/avif">
+        </label>
+        <button type="button" id="ornament-remove" class="ornament-remove" hidden>移除图片</button>
+      </div>
+      <fieldset class="ornament-fieldset ornament-scope">
+        <legend>替换范围</legend>
+        <label class="ornament-radio"><input type="radio" name="ornament-scope" value="all" checked>整棵树</label>
+        <label class="ornament-radio"><input type="radio" name="ornament-scope" value="one">单个挂件</label>
+      </fieldset>
+      <label class="ornament-position" id="ornament-position" for="ornament-slot" hidden>位置
+        <select id="ornament-slot"></select>
+      </label>
+      <p class="ornament-message" id="ornament-message" role="status"></p>
+      <button class="add" type="submit" id="ornament-apply">替换整棵树</button>
+    </form>
+  </dialog>
+  <dialog id="cut" aria-labelledby="cut-title">
+    <form method="dialog" class="dialog-heading"><h2 id="cut-title">制作图片挂件</h2><button class="utility" aria-label="关闭图片编辑"><svg><use href="#i-close"/></svg></button></form>
+    <div class="cut-stage"><canvas id="cut-view" aria-label="拖动框选主体，松开后自动抠图"></canvas></div>
+    <p id="cut-status" role="status"></p>
+    <div id="cut-tools" hidden>
+      <div class="cut-row" id="cut-modes">
+        <button id="rebox">重新框选</button><button id="more-box">再框一个</button><button data-tool="pick" aria-pressed="true">点选</button><button data-tool="point">补选</button>
+        <button data-tool="keep">保留</button><button data-tool="erase">去掉</button>
+        <button id="undo">撤销</button><button id="compare">看原图</button>
+      </div>
+      <label id="brush" hidden>笔刷大小 <input id="brush-size" type="range" min="2" max="70" value="16"></label>
+      <div id="cut-list" class="cut-row"></div>
+      <p id="cut-count"></p>
+    </div>
+    <div class="cut-actions"><button id="original" class="secondary">保留原图</button><button id="extract" class="add">选取整张图</button><button id="accept" class="add" hidden>确认选择</button></div>
+  </dialog>
+</body>
+</html>

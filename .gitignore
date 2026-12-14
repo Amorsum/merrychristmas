@@ -1,0 +1,24 @@
+# Keep local archives, earlier projects, QA images and the old deployment checkout out.
+/outputs/
+/work/*
+!/work/potato-tree/
+!/work/server-deploy/
+
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+
+# Rebuilt by npm run build.
+/work/potato-tree/potato-bundle.js
+/work/potato-tree/assets/v2/segment-module-*.mjs
+/work/potato-tree/assets/v2/segment-classic-*.mjs
+/work/server-deploy/index.html
+/work/server-deploy/public-check.html
+
+# Unsplit duplicates of the versioned model and runtime chunks.
+/work/potato-tree/assets/v2/*.onnx
+/work/potato-tree/assets/v2/*.wasm

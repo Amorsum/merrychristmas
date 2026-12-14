@@ -1,0 +1,9 @@
+Potato Tree 2.0
+Rapier JS 0.19.3, Apache-2.0, https://github.com/dimforge/rapier.js
+RTMDet-Ins-Tiny COCO, Apache-2.0, see RTMDet-NOTICE.txt
+https://huggingface.co/tori29umai/rtmdet-ins-onnx-person-masks
+SlimSAM-77-uniform ONNX quantized encoders and decoder, Apache-2.0
+https://huggingface.co/Xenova/slimsam-77-uniform
+Apache license text in Apache.txt
+ONNX Runtime Web 1.22.0, MIT, see ONNX-LICENSE.txt
+Three.js license embedded in page
