@@ -124,16 +124,24 @@ export async function openLibrary(storage, warning = () => {}) {
       state.list.length = n;
       save();
     },
-    async add(images) {
-      if (state.images.length + images.length > imageLimit) throw Error('图库最多存 32 张，请先清理图片');
-      const next = { ...state, images: [...state.images, ...images] };
+    async add(images, replaceId = null) {
+      const next = { ...state, images: state.images.slice() };
+      if (replaceId) {
+        const index = next.images.findIndex((image) => image.id === replaceId);
+        if (index < 0) throw Error('图片已移除');
+        next.images.splice(index, 1, ...images);
+        const remap = (id) => (id === replaceId ? images[0].id : id);
+        next.ids = state.ids.map(remap);
+        next.list = state.list.map(remap);
+      } else next.images.push(...images);
+      if (next.images.length > imageLimit) throw Error('图库最多存 32 张，请先清理图片');
       if (db)
         try {
           await put(db, next);
         } catch {
           throw Error('本地空间不足，请清理后重试');
         }
-      state.images = next.images;
+      state = next;
       if (!db) warning('图片只在当前页面有效');
     },
     async remove(id) {

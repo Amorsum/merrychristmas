@@ -350,27 +350,57 @@ export function connectControls({
     ctx.fillStyle = wash;
     ctx.fillRect(0, 0, photo.width, photo.height);
     ctx.drawImage(canvas, 0, 0);
-    photo.toBlob((blob) => {
-      $('capture').disabled = false;
+    const dialog = $('capture-dialog');
+    const preview = $('capture-image');
+    const download = $('capture-download');
+    const watermark = $('watermark');
+    watermark.checked = false;
+    // Encode both variants from the same frozen frame, even while the tree moves.
+    const urls = [];
+    let closed = false;
+    function show() {
+      preview.src = download.href = urls[Number(watermark.checked)];
+    }
+    function encoded(blob) {
+      if (closed || (urls.length && !dialog.open)) return;
       if (!blob) {
+        if (dialog.open) dialog.close();
+        $('capture').disabled = false;
         announce('画面保存失败');
         return;
       }
-      const url = URL.createObjectURL(blob);
-      const dialog = $('capture-dialog');
-      $('capture-image').src = url;
-      $('capture-download').href = url;
+      urls.push(URL.createObjectURL(blob));
+      watermark.disabled = false;
+      show();
+      if (dialog.open) return;
+      watermark.onchange = () => {
+        if (urls[1]) return show();
+        watermark.disabled = true;
+        download.removeAttribute('href');
+        const font = Math.round(Math.min(photo.width, photo.height) * 0.032);
+        ctx.font = '500 ' + font + 'px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = 'rgba(255,249,235,.88)';
+        ctx.shadowColor = '#061b20';
+        ctx.shadowBlur = font * 0.3;
+        ctx.textAlign = 'right';
+        ctx.fillText('Amorsum 圣诞工坊', photo.width - font, photo.height - font);
+        photo.toBlob(encoded);
+      };
       dialog.addEventListener(
         'close',
         () => {
-          $('capture-image').removeAttribute('src');
-          $('capture-download').removeAttribute('href');
-          URL.revokeObjectURL(url);
+          closed = true;
+          watermark.onchange = null;
+          preview.removeAttribute('src');
+          download.removeAttribute('href');
+          urls.forEach((url) => URL.revokeObjectURL(url));
+          $('capture').disabled = false;
         },
         { once: true },
       );
       dialog.showModal();
-    }, 'image/png');
+    }
+    photo.toBlob(encoded);
   });
 
   $('note-form').addEventListener('submit', (event) => {

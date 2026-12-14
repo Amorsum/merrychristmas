@@ -45,7 +45,7 @@
 
     <main class="stage" id="stage" aria-labelledby="title">
       <div class="stage-floor" aria-hidden="true"></div>
-      <canvas id="scene" tabindex="0" aria-label="挂件装置。拖动或按方向键旋转，树形下可拖动挂件，松手回摆。"></canvas>
+      <canvas id="scene" tabindex="0" aria-label="拖动或按方向键旋转，滚轮、双指或加减键缩放，按 0 恢复视距。点击图片挂件可编辑，拖动可回摆。"></canvas>
       <p class="fallback" id="fallback" hidden>这个浏览器暂时无法显示 3D 装置。</p>
       <div class="placement" id="ornament-placement" hidden>
         <span role="status">点一下要替换的挂件</span>
@@ -63,6 +63,11 @@
       </div>
       <div class="stage-meta">
         <span class="counter"><span class="counter-dot"></span><output id="count">64</output> <span id="ornament-unit">颗土豆</span></span>
+        <div class="zoom" role="group" aria-label="视距">
+          <button type="button" id="zoom-out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="zoom-reset" title="恢复默认视距" aria-label="恢复默认视距">100%</button>
+          <button type="button" id="zoom-in" title="放大" aria-label="放大"><svg><use href="#i-plus"/></svg></button>
+        </div>
       </div>
       <div class="notice" id="notice" role="status" aria-live="polite"></div>
     </main>
@@ -116,9 +121,9 @@
     <form method="dialog" class="dialog-heading"><h2 id="capture-title">圣诞留影</h2><button value="close" class="utility" aria-label="关闭圣诞留影"><svg><use href="#i-close"/></svg></button></form>
     <figure class="postcard-frame">
       <img id="capture-image" alt="圣诞树当前画面的预览">
-      <figcaption class="postcard-caption"><span>Amorsum 圣诞工坊</span><span lang="en">Merry Christmas</span></figcaption>
     </figure>
-    <a class="add capture-download" id="capture-download" download="amorsum-christmas.png">下载圣诞留影 PNG</a>
+    <label class="mix"><input type="checkbox" id="watermark"> 添加 Amorsum 圣诞工坊水印</label>
+    <a class="add capture-download" id="capture-download" download="christmas.png">下载圣诞留影 PNG</a>
   </dialog>
   <dialog id="ornaments-dialog" aria-labelledby="ornaments-title">
     <form method="dialog" class="dialog-heading"><h2 id="ornaments-title">换挂件</h2><button value="close" class="utility" aria-label="关闭换挂件"><svg><use href="#i-close"/></svg></button></form>
@@ -132,6 +137,7 @@
         <label class="ornament-file secondary" for="ornament-image"><svg><use href="#i-plus"/></svg>添加图片 · 抠图
           <input type="file" id="ornament-image" accept="image/png,image/jpeg,image/webp,image/gif,image/avif">
         </label>
+        <button type="button" id="ornament-edit" class="secondary" hidden>抠图 / 换主体</button>
         <button type="button" id="ornament-remove" class="ornament-remove" hidden>移除图片</button>
       </div>
       <fieldset class="ornament-fieldset ornament-scope">

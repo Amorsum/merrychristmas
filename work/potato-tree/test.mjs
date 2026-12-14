@@ -29,6 +29,16 @@ assert.equal(lib.affected('b'), 0);
 lib.resize(64);
 assert.equal(lib.at(6), 'star');
 console.log('Migration, assignment, refill and persistence OK');
+await lib.add([{ id: 'photo-1' }]);
+lib.replace(['photo-1', 'bauble'], null);
+lib.replace(['star'], 6);
+const assignments = Array.from({ length: lib.count }, (_, i) => lib.at(i));
+await lib.add([{ id: 'photo-2', mask: 'selection' }], 'photo-1');
+lib = await openLibrary(storage);
+assert.deepEqual(lib.ids, ['photo-2', 'bauble']);
+assert.deepEqual(lib.images, [{ id: 'photo-2', mask: 'selection' }]);
+assignments.forEach((id, i) => assert.equal(lib.at(i), id === 'photo-1' ? 'photo-2' : id));
+console.log('Editing a shared image preserves mixed assignments and single-slot overrides');
 for (let n = 64; n <= 128; n++)
   for (let cards = 0; cards <= 10; cards++) {
     const locations = slots(n, cards);

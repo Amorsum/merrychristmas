@@ -24,6 +24,7 @@ page.on('request', (r) => {
 const click = (s) => page.locator(s).first().click();
 const capture = async (name) => page.screenshot({ path: '../potato-qa/' + name + '.png' });
 const identify = async (name) => {
+  await page.waitForSelector('#ornament-image:enabled', { state: 'attached' });
   await page.setInputFiles('#ornament-image', '../potato-qa/' + name + '.jpg');
   await click('#extract');
   await page.waitForFunction(() => !/正在/.test(document.querySelector('#cut-status').textContent), null, {

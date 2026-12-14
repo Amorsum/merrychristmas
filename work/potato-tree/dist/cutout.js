@@ -49,7 +49,7 @@ function thumbnail(c, src) {
   return (c.thumbnail = pic);
 }
 const ctx = (c) => c.getContext('2d', { willReadFrequently: true });
-export async function editImage(file, asPhoto, count, capacity) {
+export async function editImage(file, asPhoto, count, capacity, previous = null) {
   if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(file.type) || file.size > 16 * 1024 * 1024)
     throw Error('请选择 16 MB 以内的图片');
   const img = new Image(),
@@ -95,6 +95,10 @@ export async function editImage(file, asPhoto, count, capacity) {
     batch = 0,
     request = 0;
   const online = location.protocol !== 'file:' && total > 0;
+  $('cut-title').textContent = previous ? '重新抠图或换主体' : '制作图片挂件';
+  $('original').textContent = previous?.mask ? '恢复原图' : '保留原图';
+  $('more-box').hidden = dialog.querySelector('[data-tool=point]').hidden = !online;
+  $('rebox').textContent = online ? '重新框选' : '重新手绘';
   function box(a, b) {
     return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
   }
@@ -226,11 +230,16 @@ export async function editImage(file, asPhoto, count, capacity) {
     $('more-box').disabled = busy || n >= total || choices.length >= 32;
     $('compare').disabled = busy;
     buttons.forEach((button) => (button.disabled = busy));
-    $('accept').textContent = n > 1 ? '确认并均分整树' : '确认选择';
+    $('accept').textContent = n > 1 ? '确认并均分整树' : previous ? '保存修改' : '确认选择';
     $('undo').disabled = !undo.length || busy;
     const split = Array.from({ length: n }, (_, i) => Math.floor(count / n) + (i < count % n ? 1 : 0));
-    $('cut-count').textContent =
-      '已选 ' + n + ' / ' + total + (n > 1 ? ' · 各挂 ' + split.join('、') + ' 个' : '');
+    const scope =
+      n > 1
+        ? ' · 各挂 ' + split.join('、') + ' 个'
+        : previous?.used
+          ? ' · 保存后同步更新 ' + previous.used + ' 个挂件'
+          : '';
+    $('cut-count').textContent = '已选 ' + n + ' / ' + total + scope;
     render();
   }
   function choose(c) {
@@ -378,7 +387,7 @@ export async function editImage(file, asPhoto, count, capacity) {
     render();
   }
   view.onpointerdown = (e) => {
-    if (!online || busy || !e.isPrimary || e.button !== 0) return;
+    if (!total || busy || !e.isPrimary || e.button !== 0) return;
     if (tool === 'box') {
       origin = locationOf(e);
       draft = null;
@@ -462,7 +471,15 @@ export async function editImage(file, asPhoto, count, capacity) {
   $('extract').hidden = location.protocol === 'file:';
   $('extract').disabled = !total;
   $('extract').onclick = () => extract(full);
-  $('rebox').onclick = () => boxing(false);
+  function manual() {
+    choices.length = selected.length = undo.length = 0;
+    active = null;
+    $('cut-tools').hidden = $('accept').hidden = false;
+    mode('keep');
+    update();
+    tell('用“保留”涂出主体，用“去掉”修边。智能抠图请在网页版使用。');
+  }
+  $('rebox').onclick = online ? () => boxing(false) : manual;
   $('more-box').onclick = () => boxing(true);
   $('original').onclick = async () => {
     $('original').disabled = true;
@@ -476,21 +493,37 @@ export async function editImage(file, asPhoto, count, capacity) {
   };
   $('accept').onclick = () => {
     try {
-      result = { assets: selected.map((c) => cutoutAsset(output(c), c.name)) };
+      result = {
+        assets: selected.map((c) => ({
+          ...cutoutAsset(output(c), c.name),
+          mask: c.mask.toDataURL(),
+        })),
+      };
       dialog.close();
     } catch (e) {
       tell(e.message);
     }
   };
-  tell(
-    !total
-      ? '图库已满，请先移除挂件。'
-      : $('extract').hidden
-        ? '离线版支持原图。请在网页版使用智能抠图。'
-        : '原图仅在本机处理，可提取人物、宠物或物品。',
-  );
-  if (online) boxing();
+  if (previous?.mask) {
+    const saved = new Image();
+    saved.src = previous.mask;
+    await saved.decode();
+    const mask = canvas(w, h);
+    ctx(mask).drawImage(saved, 0, 0, w, h);
+    active = { name: previous.name, mask };
+    choices.push(active);
+    selected.push(active);
+    $('cut-tools').hidden = $('accept').hidden = false;
+    $('extract').hidden = true;
+    mode('pick');
+    update();
+    tell('已恢复上次选区。可用“保留”和“去掉”修边，或点“' + $('rebox').textContent + '”换主体。');
+  } else if (online) {
+    boxing();
+    if (previous && !previous.source) tell('这张旧图只保存了挂件画面，可在现有范围内重新抠图。');
+  } else if (total) manual();
   else {
+    tell('图库已满，请先移除挂件。');
     view.classList.remove('boxing');
     render();
   }

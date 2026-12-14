@@ -13,6 +13,7 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
   const scope = $('ornament-position');
   const slotPicker = $('ornament-slot');
   const remove = $('ornament-remove');
+  const edit = $('ornament-edit');
   const apply = $('ornament-apply');
   const placement = $('ornament-placement');
   const canvasLabel = canvas.getAttribute('aria-label');
@@ -43,6 +44,18 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
         preview.alt = '';
         preview.src = entry.src;
         tile.append(input, preview, name);
+        if (mix.checked) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'mix-photo';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = '编辑';
+          button.setAttribute('aria-label', '编辑 ' + entry.name);
+          button.onclick = () => editSaved(entry.id);
+          wrapper.append(tile, button);
+          return wrapper;
+        }
+        tile.title = '选中后再点一次，可抠图或换主体';
       } else {
         const icon = document.createElementNS(svgNamespace, 'svg');
         icon.setAttribute('aria-hidden', 'true');
@@ -54,10 +67,11 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
       return tile;
     });
     grid.replaceChildren(...cards);
-    remove.hidden = selected.length !== 1 || !selected[0].startsWith('photo-');
   }
 
   function syncScope() {
+    remove.hidden = selected.length !== 1 || !selected[0].startsWith('photo-');
+    edit.hidden = remove.hidden || mix.checked;
     const single = form.elements['ornament-scope'].value === 'one';
     form.elements['ornament-scope'][1].disabled = selected.length > 1;
     if (selected.length > 1 && single) {
@@ -118,6 +132,24 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
     renderChoices();
     syncScope();
   };
+  edit.onclick = () => editSaved(selected[0]);
+  grid.addEventListener('click', (event) => {
+    const input = event.target;
+    // click precedes change, so selected still describes the previous selection.
+    if (input.type === 'radio' && selected.includes(input.value)) editSaved(input.value);
+  });
+  function editSaved(id) {
+    const entry = library.images.find((image) => image.id === id);
+    if (!entry || busy) return;
+    let file = entry.source;
+    if (!file) {
+      // Earlier libraries only stored the rendered thumbnail.
+      const [header, encoded] = entry.src.split(',');
+      const bytes = Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0));
+      file = new File([bytes], entry.name + '.png', { type: header.slice(5).split(';')[0] });
+    }
+    upload(file, false, { ...entry, used: library.affected(id) });
+  }
   grid.addEventListener('change', (event) => {
     const id = event.target.value;
     if (mix.checked) {
@@ -129,7 +161,6 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
       selected = event.target.checked ? [...selected, id] : selected.filter((x) => x !== id);
     } else selected = [id];
     syncScope();
-    remove.hidden = selected.length !== 1 || !selected[0].startsWith('photo-');
     message('');
   });
   form.addEventListener('change', syncScope);
@@ -155,28 +186,44 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
     picker.value = '';
     if (file) upload(file, false);
   });
-  async function upload(file, asPhoto) {
+  async function upload(file, asPhoto, previous = null) {
     if (busy) return;
-    const capacity = imageLimit - library.images.length;
-    if (!asPhoto && !capacity) return message('图库已满，请移除图片后再添加。');
-    busy = picker.disabled = apply.disabled = remove.disabled = true;
+    const capacity = imageLimit - library.images.length + (previous ? 1 : 0);
+    if (!asPhoto && !capacity) {
+      const warn = dialog.open ? message : announce;
+      return warn('图库已满，请移除图片后再添加。');
+    }
+    busy = picker.disabled = apply.disabled = remove.disabled = edit.disabled = true;
     cancelPlacement();
 
     try {
-      const result = await editImage(file, asPhoto, count(), capacity);
+      const result = await editImage(file, asPhoto, count(), capacity, previous);
       if (!result) return;
       if (result.photo) {
-        hangPhoto(result.photo);
+        hangPhoto(result.photo, file);
         announce('照片挂好了');
         return;
       }
-      const assets = result.assets;
+      // Store an independent snapshot, so moving the local file cannot break re-editing.
+      const source = previous?.source ?? new File([await file.arrayBuffer()], file.name, { type: file.type });
+      const assets = result.assets.map((asset) => ({ ...asset, source }));
       try {
         await Promise.all(assets.map((a) => models.prepare(a)));
-        await library.add(assets);
+        await library.add(assets, previous?.id);
       } catch (e) {
         assets.forEach((a) => models.remove(a.id));
         throw e;
+      }
+      if (previous) {
+        changed(null, false);
+        models.remove(previous.id);
+        if (assets.length === 1) {
+          selected = selected.map((id) => (id === previous.id ? assets[0].id : id));
+          renderChoices();
+          if (dialog.open) message(previous.used ? '图片已更新，使用它的挂件已同步。' : '图片已更新。');
+          else announce('已更新图片挂件');
+          return;
+        }
       }
       selected = assets.map((a) => a.id);
       mix.checked = assets.length > 1;
@@ -196,7 +243,7 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
       if (dialog.open) message(e.message);
       else announce(e.message);
     } finally {
-      busy = picker.disabled = apply.disabled = remove.disabled = false;
+      busy = picker.disabled = apply.disabled = remove.disabled = edit.disabled = false;
       syncScope();
     }
   }
@@ -222,6 +269,7 @@ export function connectOrnamentEditor({ canvas, library, hangPhoto, models, coun
   renderChoices();
   return {
     upload,
+    editSaved,
     get defaultId() {
       return library.defaultId;
     },

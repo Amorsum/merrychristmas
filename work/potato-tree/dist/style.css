@@ -418,6 +418,8 @@ h1 {
 }
 .stage-meta {
   position: absolute;
+  right: var(--edge);
+  justify-content: space-between;
   bottom: calc(24px + var(--safe-bottom));
   left: var(--edge);
   z-index: 6;
@@ -426,6 +428,35 @@ h1 {
   pointer-events: none;
   color: var(--text);
   font-size: 13px;
+}
+.zoom {
+  display: flex;
+  pointer-events: auto;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(14px);
+}
+.zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  touch-action: manipulation;
+}
+#zoom-reset {
+  width: 46px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.zoom button:hover:enabled {
+  background: var(--glass-hover);
 }
 .counter {
   display: inline-flex;
@@ -961,23 +992,6 @@ textarea::placeholder {
   border-radius: 9px;
   box-shadow: 0 0 0 1px rgba(48, 30, 20, 0.14);
 }
-.postcard-caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 4px 1px;
-  color: #6a4c3b;
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
-}
-.postcard-caption span[lang='en'] {
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 14.5px;
-  letter-spacing: 0.01em;
-  color: #8b3b36;
-}
 .capture-download {
   width: 100%;
 }
@@ -1082,6 +1096,17 @@ textarea::placeholder {
   border-radius: 6px;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
 }
+.mix-photo {
+  min-width: 0;
+  text-align: center;
+}
+.mix-photo button {
+  border: 0;
+  background: none;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--accent);
+}
 .ornament-tile span {
   max-width: 100%;
   white-space: nowrap;
@@ -1177,6 +1202,22 @@ textarea::placeholder {
 #ornament-apply {
   width: 100%;
 }
+@media (max-width: 700px) {
+  #ornaments-dialog {
+    max-height: 94svh;
+    padding: 16px;
+  }
+  #ornaments-dialog .dialog-heading {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+  .ornament-upload {
+    margin-block: 10px 12px;
+  }
+  .ornament-radio {
+    padding-inline: 10px;
+  }
+}
 @media (max-width: 960px) {
   .control-label {
     display: none;
@@ -1189,6 +1230,8 @@ textarea::placeholder {
     gap: 4px;
     padding: 5px 9px;
   }
+}
+@media (max-width: 1150px) {
   .stage-meta {
     bottom: calc(82px + var(--safe-bottom));
   }
@@ -1251,6 +1294,7 @@ textarea::placeholder {
   }
   .stage-meta {
     left: 14px;
+    right: 14px;
     bottom: calc(122px + var(--safe-bottom));
   }
   .counter {

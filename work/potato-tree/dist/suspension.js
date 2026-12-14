@@ -89,6 +89,7 @@ export function createSuspension(parent) {
     let used = 0;
     const hairline = 0.0085 - 0.0012 * T.MathUtils.smoothstep(items.length, 64, 128);
     for (const it of items) {
+      if (it.drop) continue;
       const { anchor, group, hook, length } = it;
       end.copy(hook).applyQuaternion(group.quaternion).add(group.position);
       last.copy(anchor);

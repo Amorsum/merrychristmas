@@ -39,7 +39,7 @@ async function run() {
   scene.add(rig);
   const scenery = buildScenery(scene, rig);
   const snowfall = winter(scene);
-  const camera = new T.PerspectiveCamera(31, 1, 0.1, 65);
+  const camera = new T.PerspectiveCamera(31, 1, 0.1, 120);
   const clock = new T.Clock();
   const potatoes = [];
   const cards = [];
@@ -65,6 +65,30 @@ async function run() {
   let cameraShift = 0;
   let cameraLift = 0;
   let distance = 15.7;
+  let zoom = 1;
+  function setZoom(value) {
+    zoom = T.MathUtils.clamp(value, 0.6, 2);
+    const label = Math.round(zoom * 100) + '%';
+    $('zoom-reset').textContent = label;
+    $('zoom-reset').setAttribute('aria-label', '当前 ' + label + '，恢复默认视距');
+    $('zoom-in').disabled = zoom >= 2;
+    $('zoom-out').disabled = zoom <= 0.6;
+  }
+  const stepZoom = (step) => setZoom((Math.round(zoom * 100) + step) / 100);
+  $('zoom-in').onclick = () => stepZoom(10);
+  $('zoom-out').onclick = () => stepZoom(-10);
+  $('zoom-reset').onclick = () => setZoom(1);
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      if (drag) return;
+      const pixels =
+        event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+      setZoom(zoom * Math.exp(-pixels * (event.ctrlKey ? 0.01 : 0.001)));
+    },
+    { passive: false },
+  );
 
   const state = {
     shape: 'tree',
@@ -160,20 +184,45 @@ async function run() {
 
       potatoes.push(item);
       ornamentModels.apply(item, ornamentEditor.at(item.index));
-      if (added) {
-        item.group.position.set(0, 0.68, 3.1);
-        item.started = elapsed;
-      }
     }
     updateArrangement();
     if (added && available) {
-      if (state.shape === 'tree')
-        for (const it of potatoes.slice(-available)) suspension.tap(it, state.motion);
+      potatoes.slice(-available).forEach(startDrop);
       scenery.burst(available > 1 ? 1.15 : 0.72);
     }
     controls.setCount(potatoes.length);
     updateCountLabel();
     return available;
+  }
+
+  function startDrop(item, order = 0) {
+    if (state.motion <= 0.01 || motionPreference.matches) return;
+    const target = state.shape !== 'tree' && item.kind ? item.display : item.target;
+    const height = Math.max(2, 4.6 + cameraLift + distance * 0.3 - target.y);
+    item.drop = { height, time: -order * 0.085, duration: Math.sqrt(height / 17) };
+  }
+
+  // Animate above the slot without stretching a rope through the tree. On contact
+  // the regular suspension takes over, with a small sideways impulse.
+  function advanceDrop(item, delta) {
+    const drop = item.drop;
+    if (!drop) return;
+    drop.time += delta;
+    const t = Math.max(0, drop.time / drop.duration);
+    if (t >= 1 || state.motion <= 0.01) {
+      item.drop = null;
+      if (state.motion > 0.01) {
+        if (state.shape === 'tree') suspension.tap(item, state.motion);
+        else item.started = elapsed;
+      }
+      return;
+    }
+    const { group, target, display } = item;
+    group.position.copy(state.shape !== 'tree' && display ? display : target);
+    group.position.y += drop.height * (1 - t * t);
+    const sway = Math.sin(Math.PI * t) * Math.sin(5 * t + (item.phase || 0));
+    group.position.x += 0.22 * sway;
+    group.rotateZ(0.32 * sway);
   }
 
   function removeExtras() {
@@ -190,6 +239,7 @@ async function run() {
       case 'add':
         return add(count, true);
       case 'shape':
+        for (const item of [...potatoes, ...cards]) item.drop = null;
         transit = state.shape === 'tree' && state.motion > 0.01 ? 0.62 : 0;
         rotation = pitch = 0;
         updateArrangement();
@@ -206,6 +256,8 @@ async function run() {
         scenery.burst(1.1);
         break;
       case 'reset':
+        setZoom(1);
+        for (const item of [...potatoes, ...cards]) item.drop = null;
         transit = 0;
         rotation = pitch = 0;
         wave = -10;
@@ -218,7 +270,7 @@ async function run() {
     }
   }
 
-  function hang(map, kind, aspect) {
+  function hang(map, kind, aspect, animate, file) {
     const priorCards = cards.filter((card) => card.kind === kind);
     if (priorCards.length >= (kind === 'note' ? 6 : 4)) {
       const old = priorCards[0];
@@ -240,6 +292,7 @@ async function run() {
     const j = cards.length;
     const it = {
       kind,
+      file,
       group,
       tie,
       mesh: card,
@@ -256,9 +309,10 @@ async function run() {
     cards.push(it);
     scenery.gallery.add(group);
     updateArrangement();
+    if (animate) startDrop(it);
   }
 
-  function hangNote(message) {
+  function hangNote(message, animate = true) {
     const map = texture(128, (ctx) => {
       ctx.fillStyle = '#ffd7a5';
       ctx.fillRect(0, 0, 128, 128);
@@ -269,10 +323,10 @@ async function run() {
       const chars = Array.from(message.replace(/\s+/g, ' '));
       for (let i = 0; i < 4; i++) ctx.fillText(chars.slice(i * 6, i * 6 + 6).join(''), 12, 35 + i * 22);
     });
-    hang(map, 'note', 0.91);
+    hang(map, 'note', 0.91, animate);
   }
 
-  function hangPhoto(image) {
+  function hangPhoto(image, file) {
     const aspect = T.MathUtils.clamp(image.width / image.height, 0.59, 1.68);
     const map = texture(256, (ctx, size) => {
       ctx.fillStyle = '#f9d5a7';
@@ -292,7 +346,7 @@ async function run() {
         size - 26,
       );
     });
-    hang(map, 'photo', aspect);
+    hang(map, 'photo', aspect, true, file);
   }
 
   const ray = new T.Raycaster();
@@ -309,10 +363,13 @@ async function run() {
     cast(event);
     const roots = new Map();
     for (const it of potatoes) {
+      if (it.drop) continue;
       roots.set(it.replacement || it.model, it);
       roots.set(it.tie, it);
     }
-    if (!ornamentEditor.isPlacing) for (const it of cards) roots.set(it.mesh, it);
+    if (!ornamentEditor.isPlacing) {
+      for (const it of cards) if (!it.drop) roots.set(it.mesh, it);
+    }
     for (const hit of ray.intersectObjects([...roots.keys()], true)) {
       let obj = hit.object;
       while (obj && !roots.has(obj)) obj = obj.parent;
@@ -330,17 +387,40 @@ async function run() {
       $('notes-dialog').showModal();
       return;
     }
+    if (it.kind === 'photo') {
+      ornamentEditor.upload(it.file, false);
+      return;
+    }
+    if (it.info) {
+      ornamentEditor.editSaved(it.ornamentId);
+      return;
+    }
     if (state.shape === 'tree' && state.motion > 0.01 && !transit) suspension.tap(it, state.motion);
     it.started = elapsed;
     controls.tone(318 + ((it.index || 0) % 16) * 25);
   }
   let drag;
+  const touches = new Map();
+  let pinch;
+  function span() {
+    const [a, b] = touches.values();
+    return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+  }
   function localPoint(event) {
     cast(event);
     const hit = ray.ray.intersectPlane(drag.plane, new T.Vector3());
     return hit && rig.worldToLocal(hit);
   }
   canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') {
+      touches.set(event.pointerId, event);
+      if (touches.size >= 2) {
+        cancelDrag();
+        for (const id of touches.keys()) canvas.setPointerCapture(id);
+        pinch = { span: span(), zoom };
+        return;
+      }
+    }
     if (!event.isPrimary || event.button !== 0 || drag) return;
     const it = pick(event);
     drag = { it, id: event.pointerId, x: event.clientX, y: event.clientY, rotation, pitch };
@@ -359,6 +439,13 @@ async function run() {
     canvas.classList.add('dragging');
   });
   canvas.addEventListener('pointermove', (event) => {
+    if (touches.has(event.pointerId)) {
+      touches.set(event.pointerId, event);
+      if (pinch) {
+        setZoom((pinch.zoom * span()) / pinch.span);
+        return;
+      }
+    }
     if (!drag && event.pointerType === 'mouse') {
       canvas.classList.toggle('over-ornament', state.shape === 'tree' && !transit && !!pick(event));
       return;
@@ -391,22 +478,34 @@ async function run() {
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
   function endDrag(event) {
+    if (touches.delete(event.pointerId)) {
+      pinch = touches.size >= 2 ? { span: span(), zoom } : null;
+    }
     if (drag?.id !== event.pointerId) return;
     const { it, moved } = drag;
     cancelDrag();
     if (event.type === 'pointerup' && !moved) tap(it);
   }
-  window.addEventListener('blur', cancelDrag);
+  function cancelGesture() {
+    touches.clear();
+    pinch = null;
+    cancelDrag();
+  }
+  window.addEventListener('blur', cancelGesture);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cancelDrag();
+    if (e.key === 'Escape') cancelGesture();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelDrag();
+    if (document.hidden) cancelGesture();
   });
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('lostpointercapture', endDrag);
   const actions = {
+    '+': () => stepZoom(10),
+    '=': () => stepZoom(10),
+    '-': () => stepZoom(-10),
+    0: () => setZoom(1),
     ArrowLeft: () => {
       rotation -= 0.2;
     },
@@ -438,7 +537,8 @@ async function run() {
     const moving = state.motion > 0.01;
     const narrow = stage.clientWidth <= 700;
     const baseDistance = narrow ? Math.max(17.5, (cards.length ? 13.8 : 12.4) / camera.aspect) : 15.7;
-    distance = T.MathUtils.lerp(distance, baseDistance * (state.view === 'close' ? 0.78 : 1), change);
+    const targetDistance = (baseDistance * (state.view === 'close' ? 0.78 : 1)) / zoom;
+    distance = T.MathUtils.lerp(distance, targetDistance, moving ? change : 1);
     cameraShift = T.MathUtils.lerp(cameraShift, narrow ? 0 : -Math.min(0.91, camera.aspect * 0.48), change);
     const framing = state.shape === 'lake' ? -0.64 : 0;
     cameraLift = T.MathUtils.lerp(cameraLift, (narrow ? 0.68 : 0) + framing, change);
@@ -448,6 +548,12 @@ async function run() {
     if (state.shape === 'tree') {
       if (transit > 0) {
         for (const it of hung) {
+          if (it.drop) {
+            it.group.position.copy(it.target);
+            it.group.quaternion.copy(it.restQ);
+            it.group.scale.copy(it.restScale);
+            continue;
+          }
           it.group.position.lerp(it.target, change);
           it.group.quaternion.slerp(it.restQ, change);
           it.group.scale.lerp(it.restScale, change);
@@ -458,9 +564,11 @@ async function run() {
           suspension.show(true);
         }
       } else suspension.sync(state, delta);
+      for (const item of hung) advanceDrop(item, delta);
     } else
       for (const item of potatoes) {
         const { target, group, scale, index } = item;
+        if (item.drop) group.position.copy(target);
         group.position.lerp(target, moving ? change : 1);
         const idle = moving
           ? Math.sin(elapsed * (state.breeze ? 2.55 : 1.15) + item.phase) * state.motion
@@ -476,10 +584,13 @@ async function run() {
         group.scale.set(scale.x * (1 - 0.1 * hit), scale.y * (1 + 0.23 * hit), scale.z);
         group.rotation.z = item.yaw * 0.36 + idle * (state.breeze ? 0.67 : 0.18) + pulse * 0.23 + hit * 0.3;
         group.rotation.y = item.yaw + target.x * 0.082 + idle * 0.12;
+        advanceDrop(item, delta);
       }
     if (state.shape !== 'tree')
       for (const [i, card] of cards.entries()) {
+        card.group.position.copy(card.display);
         card.group.rotation.set(0, moving ? Math.sin(elapsed * 0.91 + i) * 0.2 : 0, i % 2 ? 0.16 : -0.16);
+        advanceDrop(card, delta);
       }
     const musicPlaying = document.documentElement.dataset.music === 'playing';
     scenery.animate(elapsed, delta, state.motion, musicPlaying);
@@ -488,7 +599,7 @@ async function run() {
   }
 
   add(library.count, false);
-  for (const message of controls.notes) hangNote(message);
+  for (const message of controls.notes) hangNote(message, false);
   scenery.setPalette(palettes.ember);
   scenery.setBrightness(state.brightness);
   new ResizeObserver(resize).observe(stage);
